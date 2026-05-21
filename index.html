@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Examen Econometría · ADE UAM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root{
+  --bg:#0f0e0d;
+  --s1:#1a1917;
+  --s2:#252320;
+  --s3:#2e2b27;
+  --border:#3a3632;
+  --text:#f0ece6;
+  --muted:#8a8178;
+  --faint:#4a4540;
+  --gold:#e8b84a;
+  --golddim:#9a7820;
+  --green:#4caf7a;
+  --red:#e05a4a;
+  --blue:#5a9fd4;
+  --correct-bg:rgba(76,175,122,0.12);
+  --wrong-bg:rgba(224,90,74,0.12);
+  --sel-bg:rgba(90,159,212,0.12);
+  --correct-border:#4caf7a;
+  --wrong-border:#e05a4a;
+  --sel-border:#5a9fd4;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── STICKY HEADER ── */
+.top-bar{
+  position:sticky;top:0;z-index:200;
+  background:rgba(15,14,13,0.95);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0.7rem 1rem;
+  display:flex;align-items:center;gap:0.8rem;
+}
+.top-title{
+  flex:1;
+  font-size:0.8rem;font-weight:600;
+  color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.top-score{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;
+  color:var(--gold);
+  background:rgba(232,184,74,0.1);
+  border:1px solid rgba(232,184,74,0.25);
+  padding:0.25rem 0.6rem;
+  border-radius:20px;
+  white-space:nowrap;
+}
+
+/* ── TAB BAR ── */
+.tab-bar{
+  display:flex;
+  background:var(--s1);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:44px;z-index:190;
+}
+.tab{
+  flex:1;
+  padding:0.75rem 0.5rem;
+  text-align:center;
+  font-size:0.72rem;
+  font-weight:600;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:var(--muted);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all 0.2s;
+  user-select:none;
+}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-icon{font-size:1rem;display:block;margin-bottom:0.15rem;}
+
+/* ── PANELS ── */
+.panel{display:none;padding:1rem;padding-bottom:5rem;}
+.panel.active{display:block;}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1rem 1.1rem;
+  margin-bottom:1.2rem;
+}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;}
+.progress-label{font-size:0.78rem;color:var(--muted);}
+.progress-num{font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--gold);font-weight:600;}
+.progress-bar{height:5px;background:var(--s3);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),#f5c842);border-radius:3px;transition:width 0.5s ease;width:0%;}
+.progress-stats{display:flex;gap:1rem;margin-top:0.7rem;}
+.stat{text-align:center;flex:1;}
+.stat-num{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;}
+.stat-lbl{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+.stat-num.g{color:var(--green);}
+.stat-num.r{color:var(--red);}
+.stat-num.b{color:var(--blue);}
+
+/* ── SECTION LABEL ── */
+.sec-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.62rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:0.5rem 0.2rem 0.4rem;
+  margin-bottom:0.5rem;
+  border-bottom:1px solid var(--border);
+}
+
+/* ── QUESTION CARD ── */
+.qcard{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1rem 1.1rem;
+  margin-bottom:0.9rem;
+  transition:border-color 0.2s;
+}
+.qcard.answered-ok{border-color:rgba(76,175,122,0.3);}
+.qcard.answered-bad{border-color:rgba(224,90,74,0.3);}
+
+.q-meta{
+  display:flex;gap:0.4rem;align-items:center;
+  margin-bottom:0.7rem;flex-wrap:wrap;
+}
+.q-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.58rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.18rem 0.5rem;border-radius:20px;
+  color:var(--muted);border:1px solid var(--border);
+  background:var(--s2);
+}
+.q-badge.tema{color:var(--gold);border-color:var(--golddim);background:rgba(232,184,74,0.07);}
+
+.q-text{
+  font-size:0.92rem;
+  line-height:1.55;
+  color:var(--text);
+  margin-bottom:0.9rem;
+  font-weight:500;
+}
+.q-text sub{font-size:0.7em;}
+
+/* ── OPTIONS ── */
+.opts{display:flex;flex-direction:column;gap:0.5rem;}
+.opt{
+  display:flex;align-items:flex-start;gap:0.7rem;
+  padding:0.75rem 0.9rem;
+  border-radius:10px;
+  border:1.5px solid var(--border);
+  background:var(--s2);
+  cursor:pointer;
+  transition:all 0.15s;
+  font-size:0.88rem;
+  line-height:1.45;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+}
+.opt:active:not(.locked){transform:scale(0.98);}
+.opt.selected:not(.locked){border-color:var(--sel-border);background:var(--sel-bg);}
+.opt.correct{border-color:var(--correct-border);background:var(--correct-bg);color:var(--green);}
+.opt.wrong{border-color:var(--wrong-border);background:var(--wrong-bg);color:var(--red);}
+.opt.missed{border-color:var(--correct-border);background:var(--correct-bg);opacity:0.7;}
+.opt.locked{cursor:default;}
+
+.opt-letter{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;font-weight:700;
+  min-width:22px;height:22px;
+  border-radius:6px;
+  background:var(--s3);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:0.05rem;
+  color:var(--muted);
+}
+.opt.correct .opt-letter{background:var(--green);color:#fff;}
+.opt.wrong .opt-letter{background:var(--red);color:#fff;}
+.opt.selected:not(.locked) .opt-letter{background:var(--blue);color:#fff;}
+
+/* ── EXPLANATION ── */
+.exp{
+  display:none;
+  margin-top:0.8rem;
+  padding:0.8rem 0.9rem;
+  border-radius:8px;
+  font-size:0.83rem;
+  line-height:1.6;
+}
+.exp.show{display:block;}
+.exp.ok{background:rgba(76,175,122,0.08);border:1px solid rgba(76,175,122,0.2);}
+.exp.fail{background:rgba(232,184,74,0.07);border:1px solid rgba(232,184,74,0.2);}
+.exp-head{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;
+  margin-bottom:0.4rem;font-weight:600;
+}
+.exp-head.g{color:var(--green);}
+.exp-head.a{color:var(--gold);}
+
+/* ── FORMULA INLINE ── */
+.fi{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.82rem;
+  background:var(--s3);
+  padding:0.1em 0.4em;
+  border-radius:4px;
+  border:1px solid var(--border);
+}
+
+/* ── DEVELOPMENT SECTION ── */
+.dev-intro{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-left:3px solid var(--gold);
+  border-radius:0 10px 10px 0;
+  padding:1rem 1.1rem;
+  margin-bottom:1.2rem;
+  font-size:0.85rem;
+  color:var(--muted);
+  line-height:1.6;
+}
+.dev-intro strong{color:var(--text);}
+
+.dev-card{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1.1rem;
+  margin-bottom:1.1rem;
+}
+.dev-num-row{display:flex;gap:0.5rem;align-items:center;margin-bottom:0.8rem;}
+.dev-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.6rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  background:var(--text);color:var(--bg);
+  padding:0.2rem 0.55rem;border-radius:20px;
+}
+.dev-tag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.58rem;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--border);
+  padding:0.18rem 0.5rem;border-radius:20px;
+}
+.dev-q{
+  font-size:0.92rem;line-height:1.55;
+  color:var(--text);font-weight:500;
+  margin-bottom:0.5rem;
+}
+.dev-hint{
+  font-size:0.78rem;color:var(--muted);
+  font-style:italic;margin-bottom:0.9rem;
+  padding:0.5rem 0.7rem;
+  background:var(--s2);border-radius:6px;
+}
+.dev-textarea{
+  width:100%;
+  min-height:110px;
+  padding:0.8rem;
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  font-family:'Inter',sans-serif;
+  font-size:0.88rem;
+  line-height:1.55;
+  color:var(--text);
+  background:var(--s2);
+  resize:vertical;
+  transition:border-color 0.2s;
+  -webkit-appearance:none;
+}
+.dev-textarea:focus{outline:none;border-color:var(--blue);}
+.dev-textarea::placeholder{color:var(--faint);}
+
+/* ── SEND BUTTON ── */
+.btn-send{
+  display:flex;align-items:center;justify-content:center;gap:0.5rem;
+  width:100%;
+  margin-top:0.8rem;
+  padding:0.85rem 1rem;
+  border:none;border-radius:10px;
+  background:#25D366;
+  color:#fff;
+  font-family:'Inter',sans-serif;
+  font-size:0.88rem;font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+  touch-action:manipulation;
+}
+.btn-send:active{transform:scale(0.97);background:#1da851;}
+.btn-send:disabled{background:var(--s3);color:var(--muted);cursor:not-allowed;}
+.btn-send svg{flex-shrink:0;}
+
+/* ── SENT CONFIRMATION ── */
+.sent-ok{
+  display:none;
+  margin-top:0.7rem;
+  padding:0.7rem 0.9rem;
+  background:rgba(76,175,122,0.1);
+  border:1px solid rgba(76,175,122,0.25);
+  border-radius:8px;
+  font-size:0.82rem;color:var(--green);
+  text-align:center;
+}
+.sent-ok.show{display:block;}
+
+/* ── RESULTS PANEL ── */
+.results-empty{
+  text-align:center;padding:4rem 1rem;
+  color:var(--muted);font-size:0.88rem;
+}
+.results-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:12px;padding:1.5rem 1.2rem;
+  text-align:center;margin-bottom:1rem;
+}
+.big-score{
+  font-family:'JetBrains Mono',monospace;
+  font-size:3.5rem;font-weight:700;
+  color:var(--gold);line-height:1;
+}
+.big-score-label{font-size:0.78rem;color:var(--muted);margin-top:0.3rem;}
+.grade-badge{
+  display:inline-block;
+  margin-top:1rem;
+  padding:0.5rem 1.4rem;
+  border-radius:20px;
+  font-size:0.9rem;font-weight:700;
+}
+.grade-grid{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:0.7rem;margin-top:1rem;
+}
+.grade-box{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:10px;padding:0.8rem 0.5rem;
+  text-align:center;
+}
+.grade-box .n{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;}
+.grade-box .l{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.15rem;}
+.btn-reset{
+  width:100%;padding:0.8rem;margin-top:0.8rem;
+  border:1.5px solid var(--border);
+  border-radius:10px;background:none;
+  color:var(--muted);font-size:0.85rem;
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-reset:active{border-color:var(--red);color:var(--red);}
+
+/* ── BOTTOM SAFE AREA ── */
+.safe-bottom{height:env(safe-area-inset-bottom,20px);}
+
+/* ── RESPONSIVE fine-tuning ── */
+@media(min-width:600px){
+  .panel{max-width:540px;margin:0 auto;}
+  .top-bar,.tab-bar{max-width:600px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-title">📐 Econometría · ADE UAM 2026</div>
+  <div class="top-score" id="top-score">0 / 30</div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <div class="tab active" onclick="showTab('test',this)">
+    <span class="tab-icon">📝</span>Test
+  </div>
+  <div class="tab" onclick="showTab('dev',this)">
+    <span class="tab-icon">✍️</span>Desarrollo
+  </div>
+  <div class="tab" onclick="showTab('results',this)">
+    <span class="tab-icon">📊</span>Resultados
+  </div>
+</div>
+
+<!-- ════════════ TEST PANEL ════════════ -->
+<div id="panel-test" class="panel active">
+
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="progress-label">Progreso</span>
+      <span class="progress-num" id="prog-txt">0 de 30</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+    <div class="progress-stats">
+      <div class="stat"><div class="stat-num g" id="st-ok">0</div><div class="stat-lbl">Correctas</div></div>
+      <div class="stat"><div class="stat-num r" id="st-bad">0</div><div class="stat-lbl">Incorrectas</div></div>
+      <div class="stat"><div class="stat-num b" id="st-pct">—</div><div class="stat-lbl">% Acierto</div></div>
+    </div>
+  </div>
+
+  <!-- ── TEMA 2 ── -->
+  <div class="sec-label">Tema 2 — Formulación del modelo</div>
+
+  <div class="qcard" id="q1">
+    <div class="q-meta"><span class="q-badge tema">T2</span><span class="q-badge">Notación</span></div>
+    <div class="q-text">En el modelo <span class="fi">Y<sub>i</sub> = β₀ + β₁X<sub>i</sub> + u<sub>i</sub></span>, ¿qué representa β₁?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q1','a')"><span class="opt-letter">A</span>El valor de Y cuando X = 0</div>
+      <div class="opt" onclick="pick(this,'q1','b')"><span class="opt-letter">B</span>El cambio medio en Y cuando X sube 1 unidad, ceteris paribus</div>
+      <div class="opt" onclick="pick(this,'q1','c')"><span class="opt-letter">C</span>La varianza del error</div>
+      <div class="opt" onclick="pick(this,'q1','d')"><span class="opt-letter">D</span>El coeficiente de correlación entre X e Y</div>
+    </div>
+    <div class="exp" id="e-q1"></div>
+  </div>
+
+  <div class="qcard" id="q2">
+    <div class="q-meta"><span class="q-badge tema">T2</span><span class="q-badge">Población vs Muestra</span></div>
+    <div class="q-text">¿Qué indica el sombrero (^) sobre un parámetro β̂?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q2','a')"><span class="opt-letter">A</span>Que es el parámetro poblacional verdadero</div>
+      <div class="opt" onclick="pick(this,'q2','b')"><span class="opt-letter">B</span>Que es un valor estimado a partir de una muestra</div>
+      <div class="opt" onclick="pick(this,'q2','c')"><span class="opt-letter">C</span>Que el parámetro es estadísticamente significativo</div>
+      <div class="opt" onclick="pick(this,'q2','d')"><span class="opt-letter">D</span>Que el modelo no tiene término de error</div>
+    </div>
+    <div class="exp" id="e-q2"></div>
+  </div>
+
+  <div class="qcard" id="q3">
+    <div class="q-meta"><span class="q-badge tema">T2</span><span class="q-badge">Error u</span></div>
+    <div class="q-text">¿Cuál de los siguientes NO es una causa habitual del término de error u<sub>i</sub>?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q3','a')"><span class="opt-letter">A</span>Variables omitidas por no disponibilidad de datos</div>
+      <div class="opt" onclick="pick(this,'q3','b')"><span class="opt-letter">B</span>Forma funcional incorrecta del modelo</div>
+      <div class="opt" onclick="pick(this,'q3','c')"><span class="opt-letter">C</span>Que el coeficiente β₁ sea positivo en lugar de negativo</div>
+      <div class="opt" onclick="pick(this,'q3','d')"><span class="opt-letter">D</span>Aleatoriedad del comportamiento humano</div>
+    </div>
+    <div class="exp" id="e-q3"></div>
+  </div>
+
+  <div class="qcard" id="q4">
+    <div class="q-meta"><span class="q-badge tema">T2</span><span class="q-badge">Supuestos</span></div>
+    <div class="q-text">El supuesto de <strong>homocedasticidad</strong> establece que:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q4','a')"><span class="opt-letter">A</span>E(u<sub>i</sub>) = 0 para todos los i</div>
+      <div class="opt" onclick="pick(this,'q4','b')"><span class="opt-letter">B</span>Los errores no están correlacionados entre sí</div>
+      <div class="opt" onclick="pick(this,'q4','c')"><span class="opt-letter">C</span>Var(u<sub>i</sub>) = σ² constante para todas las observaciones</div>
+      <div class="opt" onclick="pick(this,'q4','d')"><span class="opt-letter">D</span>Los errores siguen una distribución normal</div>
+    </div>
+    <div class="exp" id="e-q4"></div>
+  </div>
+
+  <div class="qcard" id="q5">
+    <div class="q-meta"><span class="q-badge tema">T2</span><span class="q-badge">Matricial</span></div>
+    <div class="q-text">En Y = Xβ + U, la primera columna de X es siempre una columna de 1s para que al multiplicar aparezca:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q5','a')"><span class="opt-letter">A</span>El término cuadrático de la regresión</div>
+      <div class="opt" onclick="pick(this,'q5','b')"><span class="opt-letter">B</span>El intercepto β₀ (β₀ × 1 = β₀)</div>
+      <div class="opt" onclick="pick(this,'q5','c')"><span class="opt-letter">C</span>La suma de todos los residuos igual a cero</div>
+      <div class="opt" onclick="pick(this,'q5','d')"><span class="opt-letter">D</span>Una matriz cuadrada X</div>
+    </div>
+    <div class="exp" id="e-q5"></div>
+  </div>
+
+  <!-- ── TEMA 3 ── -->
+  <div class="sec-label">Tema 3 — MCO y Máxima Verosimilitud</div>
+
+  <div class="qcard" id="q6">
+    <div class="q-meta"><span class="q-badge tema">T3</span><span class="q-badge">MCO</span></div>
+    <div class="q-text">El estimador MCO β̂ = (X'X)⁻¹X'Y minimiza:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q6','a')"><span class="opt-letter">A</span>La suma de residuos Σû<sub>i</sub></div>
+      <div class="opt" onclick="pick(this,'q6','b')"><span class="opt-letter">B</span>La suma de residuos al cuadrado Σû²<sub>i</sub></div>
+      <div class="opt" onclick="pick(this,'q6','c')"><span class="opt-letter">C</span>La suma de errores poblacionales Σu<sub>i</sub></div>
+      <div class="opt" onclick="pick(this,'q6','d')"><span class="opt-letter">D</span>La varianza de Y</div>
+    </div>
+    <div class="exp" id="e-q6"></div>
+  </div>
+
+  <div class="qcard" id="q7">
+    <div class="q-meta"><span class="q-badge tema">T3</span><span class="q-badge">Existencia MCO</span></div>
+    <div class="q-text">Para que β̂ = (X'X)⁻¹X'Y exista es necesario que:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q7','a')"><span class="opt-letter">A</span>Los errores sean normales</div>
+      <div class="opt" onclick="pick(this,'q7','b')"><span class="opt-letter">B</span>X tenga rango completo p(X) = k+1 y det(X'X) ≠ 0</div>
+      <div class="opt" onclick="pick(this,'q7','c')"><span class="opt-letter">C</span>La varianza del error σ² sea conocida</div>
+      <div class="opt" onclick="pick(this,'q7','d')"><span class="opt-letter">D</span>El número de variables sea mayor que el de observaciones</div>
+    </div>
+    <div class="exp" id="e-q7"></div>
+  </div>
+
+  <div class="qcard" id="q8">
+    <div class="q-meta"><span class="q-badge tema">T3</span><span class="q-badge">MCO simple</span></div>
+    <div class="q-text">En regresión simple, β̂₁ = Cov(X,Y)/Var(X). Si la covarianza entre X e Y es negativa, la pendiente estimada es:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q8','a')"><span class="opt-letter">A</span>Positiva</div>
+      <div class="opt" onclick="pick(this,'q8','b')"><span class="opt-letter">B</span>Negativa (relación inversa entre X e Y)</div>
+      <div class="opt" onclick="pick(this,'q8','c')"><span class="opt-letter">C</span>Cero</div>
+      <div class="opt" onclick="pick(this,'q8','d')"><span class="opt-letter">D</span>Indefinida, no se puede calcular</div>
+    </div>
+    <div class="exp" id="e-q8"></div>
+  </div>
+
+  <div class="qcard" id="q9">
+    <div class="q-meta"><span class="q-badge tema">T3</span><span class="q-badge">MCO vs MV</span></div>
+    <div class="q-text">En el modelo lineal con errores normales, ¿qué relación tienen β̂_MCO y β̂_MV?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q9','a')"><span class="opt-letter">A</span>β̂_MCO siempre es mayor que β̂_MV</div>
+      <div class="opt" onclick="pick(this,'q9','b')"><span class="opt-letter">B</span>Son distintos porque usan criterios diferentes</div>
+      <div class="opt" onclick="pick(this,'q9','c')"><span class="opt-letter">C</span>Coinciden exactamente: β̂_MCO = β̂_MV</div>
+      <div class="opt" onclick="pick(this,'q9','d')"><span class="opt-letter">D</span>Solo coinciden cuando n → ∞</div>
+    </div>
+    <div class="exp" id="e-q9"></div>
+  </div>
+
+  <div class="qcard" id="q10">
+    <div class="q-meta"><span class="q-badge tema">T3</span><span class="q-badge">Prop. algebraicas</span></div>
+    <div class="q-text">¿Cuál de estas es una propiedad algebraica de los residuos MCO?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q10','a')"><span class="opt-letter">A</span>Σû²<sub>i</sub> = 0</div>
+      <div class="opt" onclick="pick(this,'q10','b')"><span class="opt-letter">B</span>Σû<sub>i</sub> = 0 (la suma de residuos es cero)</div>
+      <div class="opt" onclick="pick(this,'q10','c')"><span class="opt-letter">C</span>Cada residuo individual es cero</div>
+      <div class="opt" onclick="pick(this,'q10','d')"><span class="opt-letter">D</span>Los residuos son siempre positivos</div>
+    </div>
+    <div class="exp" id="e-q10"></div>
+  </div>
+
+  <!-- ── TEMA 4 ── -->
+  <div class="sec-label">Tema 4 — Interpretación de coeficientes</div>
+
+  <div class="qcard" id="q11">
+    <div class="q-meta"><span class="q-badge tema">T4</span><span class="q-badge">Log-Log</span></div>
+    <div class="q-text">En el modelo <span class="fi">ln(Y) = β₀ + β₁·ln(X)</span>, β₁ se interpreta como:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q11','a')"><span class="opt-letter">A</span>+1 unidad en X → +β₁ unidades en Y</div>
+      <div class="opt" onclick="pick(this,'q11','b')"><span class="opt-letter">B</span>+1 unidad en X → +β₁×100% en Y</div>
+      <div class="opt" onclick="pick(this,'q11','c')"><span class="opt-letter">C</span>+1% en X → +β₁% en Y (elasticidad constante)</div>
+      <div class="opt" onclick="pick(this,'q11','d')"><span class="opt-letter">D</span>+1 unidad en X → +β₁% en Y</div>
+    </div>
+    <div class="exp" id="e-q11"></div>
+  </div>
+
+  <div class="qcard" id="q12">
+    <div class="q-meta"><span class="q-badge tema">T4</span><span class="q-badge">Dummy</span></div>
+    <div class="q-text">Una variable categórica con 5 categorías debe codificarse con cuántas dummies:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q12','a')"><span class="opt-letter">A</span>5 dummies</div>
+      <div class="opt" onclick="pick(this,'q12','b')"><span class="opt-letter">B</span>4 dummies (k − 1)</div>
+      <div class="opt" onclick="pick(this,'q12','c')"><span class="opt-letter">C</span>1 variable con valores 1 a 5</div>
+      <div class="opt" onclick="pick(this,'q12','d')"><span class="opt-letter">D</span>3 dummies</div>
+    </div>
+    <div class="exp" id="e-q12"></div>
+  </div>
+
+  <div class="qcard" id="q13">
+    <div class="q-meta"><span class="q-badge tema">T4</span><span class="q-badge">Escala</span></div>
+    <div class="q-text">Modelo: Gasto = 9,29 + 0,64·Ingreso (en €). Si el ingreso pasa a miles de €, el nuevo coeficiente será aproximadamente:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q13','a')"><span class="opt-letter">A</span>0,00064</div>
+      <div class="opt" onclick="pick(this,'q13','b')"><span class="opt-letter">B</span>640</div>
+      <div class="opt" onclick="pick(this,'q13','c')"><span class="opt-letter">C</span>0,64 (no cambia)</div>
+      <div class="opt" onclick="pick(this,'q13','d')"><span class="opt-letter">D</span>6,4</div>
+    </div>
+    <div class="exp" id="e-q13"></div>
+  </div>
+
+  <div class="qcard" id="q14">
+    <div class="q-meta"><span class="q-badge tema">T4</span><span class="q-badge">Cuadrática</span></div>
+    <div class="q-text">En Salario = 800 + 50·exper − 1,2·exper², ¿cuántos años maximizan el salario?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q14','a')"><span class="opt-letter">A</span>50 años</div>
+      <div class="opt" onclick="pick(this,'q14','b')"><span class="opt-letter">B</span>≈ 20,8 años &nbsp;[X* = −β₁/(2β₂)]</div>
+      <div class="opt" onclick="pick(this,'q14','c')"><span class="opt-letter">C</span>1,2 años</div>
+      <div class="opt" onclick="pick(this,'q14','d')"><span class="opt-letter">D</span>800 años</div>
+    </div>
+    <div class="exp" id="e-q14"></div>
+  </div>
+
+  <div class="qcard" id="q15">
+    <div class="q-meta"><span class="q-badge tema">T4</span><span class="q-badge">Log-Nivel</span></div>
+    <div class="q-text">En <span class="fi">ln(Salario) = 0,58 + 0,083·Educación</span>, el coeficiente 0,083 significa:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q15','a')"><span class="opt-letter">A</span>Cada año de educación → +0,083 € en el salario</div>
+      <div class="opt" onclick="pick(this,'q15','b')"><span class="opt-letter">B</span>Cada año de educación → +8,3% en el salario</div>
+      <div class="opt" onclick="pick(this,'q15','c')"><span class="opt-letter">C</span>Cada año de educación multiplica el salario por 8,3</div>
+      <div class="opt" onclick="pick(this,'q15','d')"><span class="opt-letter">D</span>Cada 1% más de educación → +0,083 € en el salario</div>
+    </div>
+    <div class="exp" id="e-q15"></div>
+  </div>
+
+  <!-- ── TEMA 5 ── -->
+  <div class="sec-label">Tema 5 — Propiedades MCO y MBRL</div>
+
+  <div class="qcard" id="q16">
+    <div class="q-meta"><span class="q-badge tema">T5</span><span class="q-badge">BLUE</span></div>
+    <div class="q-text">El teorema de Gauss-Markov dice que MCO es BLUE. ¿Qué significa BLUE?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q16','a')"><span class="opt-letter">A</span>Mejor estimador lineal universal y eficiente</div>
+      <div class="opt" onclick="pick(this,'q16','b')"><span class="opt-letter">B</span>Best Linear Unbiased Estimator (mejor estimador lineal insesgado)</div>
+      <div class="opt" onclick="pick(this,'q16','c')"><span class="opt-letter">C</span>El estimador con menor varianza entre todos los posibles</div>
+      <div class="opt" onclick="pick(this,'q16','d')"><span class="opt-letter">D</span>El estimador que converge más rápido cuando n → ∞</div>
+    </div>
+    <div class="exp" id="e-q16"></div>
+  </div>
+
+  <div class="qcard" id="q17">
+    <div class="q-meta"><span class="q-badge tema">T5</span><span class="q-badge">Insesgadez</span></div>
+    <div class="q-text">Si omitimos una variable relevante que correlaciona con X, el estimador MCO queda:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q17','a')"><span class="opt-letter">A</span>Insesgado pero menos eficiente</div>
+      <div class="opt" onclick="pick(this,'q17','b')"><span class="opt-letter">B</span>Sesgado e inconsistente porque E(u|X) ≠ 0</div>
+      <div class="opt" onclick="pick(this,'q17','c')"><span class="opt-letter">C</span>Insesgado porque MCO siempre lo es</div>
+      <div class="opt" onclick="pick(this,'q17','d')"><span class="opt-letter">D</span>Imposible de calcular</div>
+    </div>
+    <div class="exp" id="e-q17"></div>
+  </div>
+
+  <div class="qcard" id="q18">
+    <div class="q-meta"><span class="q-badge tema">T5</span><span class="q-badge">FIV</span></div>
+    <div class="q-text">FIV<sub>k</sub> = 1/(1−R²<sub>k</sub>). ¿A partir de qué valor se considera multicolinealidad problemática?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q18','a')"><span class="opt-letter">A</span>FIV > 1</div>
+      <div class="opt" onclick="pick(this,'q18','b')"><span class="opt-letter">B</span>FIV > 5</div>
+      <div class="opt" onclick="pick(this,'q18','c')"><span class="opt-letter">C</span>FIV > 10</div>
+      <div class="opt" onclick="pick(this,'q18','d')"><span class="opt-letter">D</span>FIV > 100</div>
+    </div>
+    <div class="exp" id="e-q18"></div>
+  </div>
+
+  <div class="qcard" id="q19">
+    <div class="q-meta"><span class="q-badge tema">T5</span><span class="q-badge">Consistencia</span></div>
+    <div class="q-text">¿Cuál es la diferencia clave entre insesgadez y consistencia?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q19','a')"><span class="opt-letter">A</span>Son lo mismo, solo se usan en contextos distintos</div>
+      <div class="opt" onclick="pick(this,'q19','b')"><span class="opt-letter">B</span>Insesgadez: E(β̂)=β en muestra finita. Consistencia: plim β̂ = β cuando n→∞</div>
+      <div class="opt" onclick="pick(this,'q19','c')"><span class="opt-letter">C</span>Consistencia implica siempre insesgadez</div>
+      <div class="opt" onclick="pick(this,'q19','d')"><span class="opt-letter">D</span>Insesgadez solo aplica a muestras grandes</div>
+    </div>
+    <div class="exp" id="e-q19"></div>
+  </div>
+
+  <!-- ── TEMA 6 ── -->
+  <div class="sec-label">Tema 6 — Inferencia: IC y contrastes</div>
+
+  <div class="qcard" id="q20">
+    <div class="q-meta"><span class="q-badge tema">T6</span><span class="q-badge">IC</span></div>
+    <div class="q-text">La fórmula del IC al (1−α)% para β<sub>k</sub> es:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q20','a')"><span class="opt-letter">A</span>β̂<sub>k</sub> ± z<sub>α/2</sub> · σ</div>
+      <div class="opt" onclick="pick(this,'q20','b')"><span class="opt-letter">B</span>β̂<sub>k</sub> ± t<sub>α/2; n−k−1</sub> · ee(β̂<sub>k</sub>)</div>
+      <div class="opt" onclick="pick(this,'q20','c')"><span class="opt-letter">C</span>β̂<sub>k</sub> ± F<sub>α; k; n−k−1</sub> · ee(β̂<sub>k</sub>)</div>
+      <div class="opt" onclick="pick(this,'q20','d')"><span class="opt-letter">D</span>β̂<sub>k</sub> ± t<sub>α/2; n−1</sub> · σ²</div>
+    </div>
+    <div class="exp" id="e-q20"></div>
+  </div>
+
+  <div class="qcard" id="q21">
+    <div class="q-meta"><span class="q-badge tema">T6</span><span class="q-badge">Test t</span></div>
+    <div class="q-text">Test t: β̂₁ = 2,29; ee = 1,00; t_crítico al 5% = 1,971. ¿Qué concluyes?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q21','a')"><span class="opt-letter">A</span>No rechazamos H₀: β₁ no es significativo</div>
+      <div class="opt" onclick="pick(this,'q21','b')"><span class="opt-letter">B</span>Rechazamos H₀ al 5%: β₁ es significativamente distinto de cero</div>
+      <div class="opt" onclick="pick(this,'q21','c')"><span class="opt-letter">C</span>Resultado inconcluyente porque t es positivo</div>
+      <div class="opt" onclick="pick(this,'q21','d')"><span class="opt-letter">D</span>Rechazamos la hipótesis alternativa</div>
+    </div>
+    <div class="exp" id="e-q21"></div>
+  </div>
+
+  <div class="qcard" id="q22">
+    <div class="q-meta"><span class="q-badge tema">T6</span><span class="q-badge">P-valor</span></div>
+    <div class="q-text">El p-valor de un contraste es 0,023 y α = 0,05. ¿Qué significa?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q22','a')"><span class="opt-letter">A</span>No rechazamos H₀ porque 0,023 es pequeño</div>
+      <div class="opt" onclick="pick(this,'q22','b')"><span class="opt-letter">B</span>Rechazamos H₀: si fuera verdadera, obtener este resultado tendría solo 2,3% de probabilidad</div>
+      <div class="opt" onclick="pick(this,'q22','c')"><span class="opt-letter">C</span>Hay un 2,3% de probabilidad de que H₀ sea verdadera</div>
+      <div class="opt" onclick="pick(this,'q22','d')"><span class="opt-letter">D</span>El coeficiente vale 0,023</div>
+    </div>
+    <div class="exp" id="e-q22"></div>
+  </div>
+
+  <div class="qcard" id="q23">
+    <div class="q-meta"><span class="q-badge tema">T6</span><span class="q-badge">Test F</span></div>
+    <div class="q-text">El test F global rechaza H₀: β₁=β₂=···=βₖ=0. ¿Qué concluimos?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q23','a')"><span class="opt-letter">A</span>Todos los coeficientes son individualmente significativos</div>
+      <div class="opt" onclick="pick(this,'q23','b')"><span class="opt-letter">B</span>Al menos una variable tiene efecto sobre Y; el modelo es globalmente significativo</div>
+      <div class="opt" onclick="pick(this,'q23','c')"><span class="opt-letter">C</span>El modelo no tiene errores de especificación</div>
+      <div class="opt" onclick="pick(this,'q23','d')"><span class="opt-letter">D</span>El R² es necesariamente mayor que 0,5</div>
+    </div>
+    <div class="exp" id="e-q23"></div>
+  </div>
+
+  <div class="qcard" id="q24">
+    <div class="q-meta"><span class="q-badge tema">T6</span><span class="q-badge">Error tipo I/II</span></div>
+    <div class="q-text">Reducir α de 0,05 a 0,01 en un contraste implica:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q24','a')"><span class="opt-letter">A</span>Reducir el Error Tipo I y también el Error Tipo II sin coste</div>
+      <div class="opt" onclick="pick(this,'q24','b')"><span class="opt-letter">B</span>Ser más exigente: reduce Error Tipo I pero aumenta Error Tipo II</div>
+      <div class="opt" onclick="pick(this,'q24','c')"><span class="opt-letter">C</span>Aumentar la potencia del test automáticamente</div>
+      <div class="opt" onclick="pick(this,'q24','d')"><span class="opt-letter">D</span>Los errores tipo I y II son independientes de α</div>
+    </div>
+    <div class="exp" id="e-q24"></div>
+  </div>
+
+  <!-- ── TEMAS 7/8 ── -->
+  <div class="sec-label">Temas 7/8 — Bondad de ajuste y predicción</div>
+
+  <div class="qcard" id="q25">
+    <div class="q-meta"><span class="q-badge tema">T7</span><span class="q-badge">R²</span></div>
+    <div class="q-text">¿Cuál de estas afirmaciones sobre R² es INCORRECTA?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q25','a')"><span class="opt-letter">A</span>R² = SCE/SCT = 1 − SCR/SCT</div>
+      <div class="opt" onclick="pick(this,'q25','b')"><span class="opt-letter">B</span>Un R² alto garantiza que el modelo está bien especificado</div>
+      <div class="opt" onclick="pick(this,'q25','c')"><span class="opt-letter">C</span>R² siempre sube o se mantiene al añadir variables</div>
+      <div class="opt" onclick="pick(this,'q25','d')"><span class="opt-letter">D</span>R² solo es comparable entre modelos con la misma Y</div>
+    </div>
+    <div class="exp" id="e-q25"></div>
+  </div>
+
+  <div class="qcard" id="q26">
+    <div class="q-meta"><span class="q-badge tema">T7</span><span class="q-badge">AIC/BIC</span></div>
+    <div class="q-text">Modelo A: AIC=2840, BIC=2850. Modelo B: AIC=2845, BIC=2840. ¿Qué concluimos?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q26','a')"><span class="opt-letter">A</span>Modelo A es mejor en ambos criterios</div>
+      <div class="opt" onclick="pick(this,'q26','b')"><span class="opt-letter">B</span>A es mejor por AIC (menor); B es mejor por BIC (menor)</div>
+      <div class="opt" onclick="pick(this,'q26','c')"><span class="opt-letter">C</span>Modelo B es mejor en ambos</div>
+      <div class="opt" onclick="pick(this,'q26','d')"><span class="opt-letter">D</span>No se pueden comparar AIC y BIC a la vez</div>
+    </div>
+    <div class="exp" id="e-q26"></div>
+  </div>
+
+  <div class="qcard" id="q27">
+    <div class="q-meta"><span class="q-badge tema">T7</span><span class="q-badge">Puntos influyentes</span></div>
+    <div class="q-text">Un punto tiene apalancamiento alto pero su Y encaja perfectamente con la recta. ¿Es influyente?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q27','a')"><span class="opt-letter">A</span>Sí, todo punto con apalancamiento alto es influyente</div>
+      <div class="opt" onclick="pick(this,'q27','b')"><span class="opt-letter">B</span>No: la influencia requiere además discrepancia en Y (residuo grande)</div>
+      <div class="opt" onclick="pick(this,'q27','c')"><span class="opt-letter">C</span>Sí, porque el apalancamiento siempre sesga los coeficientes</div>
+      <div class="opt" onclick="pick(this,'q27','d')"><span class="opt-letter">D</span>Imposible determinarlo sin más información</div>
+    </div>
+    <div class="exp" id="e-q27"></div>
+  </div>
+
+  <div class="qcard" id="q28">
+    <div class="q-meta"><span class="q-badge tema">T7</span><span class="q-badge">RMSE vs MAE</span></div>
+    <div class="q-text">¿Cuándo es preferible usar MAE en lugar de RMSE?</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q28','a')"><span class="opt-letter">A</span>Cuando queremos penalizar más los errores grandes</div>
+      <div class="opt" onclick="pick(this,'q28','b')"><span class="opt-letter">B</span>Cuando hay outliers y queremos una medida más robusta</div>
+      <div class="opt" onclick="pick(this,'q28','c')"><span class="opt-letter">C</span>Cuando el R² es alto</div>
+      <div class="opt" onclick="pick(this,'q28','d')"><span class="opt-letter">D</span>Cuando los errores son perfectamente normales</div>
+    </div>
+    <div class="exp" id="e-q28"></div>
+  </div>
+
+  <div class="qcard" id="q29">
+    <div class="q-meta"><span class="q-badge tema">T7</span><span class="q-badge">Predicción</span></div>
+    <div class="q-text">Comparando predicción para la media de Y vs predicción puntual para X₀:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q29','a')"><span class="opt-letter">A</span>La puntual da un Ŷ₀ mayor que la de la media</div>
+      <div class="opt" onclick="pick(this,'q29','b')"><span class="opt-letter">B</span>Mismo Ŷ₀, pero el IC puntual es más ancho porque suma la variabilidad σ² del error individual</div>
+      <div class="opt" onclick="pick(this,'q29','c')"><span class="opt-letter">C</span>La predicción para la media tiene IC más amplio</div>
+      <div class="opt" onclick="pick(this,'q29','d')"><span class="opt-letter">D</span>Los IC son idénticos porque usan la misma fórmula</div>
+    </div>
+    <div class="exp" id="e-q29"></div>
+  </div>
+
+  <div class="qcard" id="q30">
+    <div class="q-meta"><span class="q-badge tema">T7</span><span class="q-badge">Diagnóstico</span></div>
+    <div class="q-text">En el gráfico û vs Ŷ la nube se ensancha progresivamente. Esto indica:</div>
+    <div class="opts">
+      <div class="opt" onclick="pick(this,'q30','a')"><span class="opt-letter">A</span>El modelo tiene buen ajuste</div>
+      <div class="opt" onclick="pick(this,'q30','b')"><span class="opt-letter">B</span>Heterocedasticidad: la varianza del error no es constante</div>
+      <div class="opt" onclick="pick(this,'q30','c')"><span class="opt-letter">C</span>Autocorrelación entre errores</div>
+      <div class="opt" onclick="pick(this,'q30','d')"><span class="opt-letter">D</span>El R² es demasiado alto</div>
+    </div>
+    <div class="exp" id="e-q30"></div>
+  </div>
+
+</div><!-- /panel-test -->
+
+<!-- ════════════ DESARROLLO PANEL ════════════ -->
+<div id="panel-dev" class="panel">
+
+  <div class="dev-intro">
+    <strong>Instrucciones:</strong> Responde cada pregunta con tus propias palabras. Cuando pulses el botón verde, se abrirá WhatsApp con tu respuesta ya escrita y lista para enviar al profesor para que la corrija.
+  </div>
+
+  <div class="dev-card" id="dc1">
+    <div class="dev-num-row"><span class="dev-num">D01</span><span class="dev-tag">Tema 2 · Formulación</span></div>
+    <div class="dev-q">Explica la diferencia entre la función de regresión poblacional y la muestral. ¿Por qué no podemos trabajar directamente con la poblacional?</div>
+    <div class="dev-hint">💡 Piensa en β vs β̂, y en el ejemplo de los 27 millones de viviendas.</div>
+    <textarea class="dev-textarea" id="da1" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(1,'D01 — FRP vs FRM')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent1">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc2">
+    <div class="dev-num-row"><span class="dev-num">D02</span><span class="dev-tag">Tema 2 · Error</span></div>
+    <div class="dev-q">Enumera al menos 4 causas del término de error u<sub>i</sub> y explica los 4 supuestos que debemos imponer sobre él.</div>
+    <div class="dev-hint">💡 Variables omitidas, parsimonia, inobservables… y los 4 supuestos del MBRL.</div>
+    <textarea class="dev-textarea" id="da2" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(2,'D02 — Causas del error + supuestos')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent2">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc3">
+    <div class="dev-num-row"><span class="dev-num">D03</span><span class="dev-tag">Tema 3 · MCO</span></div>
+    <div class="dev-q">Explica el problema de minimización de MCO: ¿qué se minimiza y por qué? ¿Cuál es la condición para que β̂ = (X'X)⁻¹X'Y exista?</div>
+    <div class="dev-hint">💡 Σû², rango de X, multicolinealidad perfecta, n ≥ k+1.</div>
+    <textarea class="dev-textarea" id="da3" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(3,'D03 — MCO: minimización y existencia')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent3">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc4">
+    <div class="dev-num-row"><span class="dev-num">D04</span><span class="dev-tag">Tema 3 · MCO vs MV</span></div>
+    <div class="dev-q">Explica la diferencia entre MCO y Máxima Verosimilitud. ¿Por qué coinciden en el modelo lineal con errores normales? ¿Cuándo usarías MV?</div>
+    <div class="dev-hint">💡 Criterio de cada uno, log-verosimilitud normal, modelos no lineales.</div>
+    <textarea class="dev-textarea" id="da4" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(4,'D04 — MCO vs Máxima Verosimilitud')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent4">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc5">
+    <div class="dev-num-row"><span class="dev-num">D05</span><span class="dev-tag">Tema 4 · Interpretación</span></div>
+    <div class="dev-q">Dado: Precio = −705,2 + 2,2·Sup + 129,3·Gar + 101,3·Tipo_muni. Interpreta cada coeficiente. ¿Tiene sentido el intercepto?</div>
+    <div class="dev-hint">💡 Ceteris paribus, unidades, dummy para Tipo_muni (1=grande, 0=pequeño).</div>
+    <textarea class="dev-textarea" id="da5" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(5,'D05 — Interpretación coeficientes')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent5">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc6">
+    <div class="dev-num-row"><span class="dev-num">D06</span><span class="dev-tag">Tema 5 · Gauss-Markov</span></div>
+    <div class="dev-q">Enuncia el teorema de Gauss-Markov (BLUE). ¿Qué supuestos necesita? ¿Qué rompe la heterocedasticidad? ¿Y las variables omitidas correlacionadas con X?</div>
+    <div class="dev-hint">💡 Los 6 supuestos del MBRL, eficiencia vs insesgadez.</div>
+    <textarea class="dev-textarea" id="da6" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(6,'D06 — Gauss-Markov y BLUE')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent6">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc7">
+    <div class="dev-num-row"><span class="dev-num">D07</span><span class="dev-tag">Tema 5 · Multicolinealidad</span></div>
+    <div class="dev-q">¿Qué es la multicolinealidad? Distingue perfecta de aproximada. ¿Cuáles son sus consecuencias? ¿Cómo se detecta con el FIV?</div>
+    <div class="dev-hint">💡 (X'X)⁻¹ no existe, ee inflados, FIV = 1/(1−R²ₖ), regresión auxiliar.</div>
+    <textarea class="dev-textarea" id="da7" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(7,'D07 — Multicolinealidad y FIV')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent7">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc8">
+    <div class="dev-num-row"><span class="dev-num">D08</span><span class="dev-tag">Tema 6 · Test t</span></div>
+    <div class="dev-q">Explica el procedimiento completo del test t para H₀: βₖ = 0. ¿Por qué se usa la t de Student y no la normal? ¿Qué son los grados de libertad?</div>
+    <div class="dev-hint">💡 σ² desconocida → s², g.l. = n−k−1, estadístico y regla de decisión.</div>
+    <textarea class="dev-textarea" id="da8" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(8,'D08 — Test t completo')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent8">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc9">
+    <div class="dev-num-row"><span class="dev-num">D09</span><span class="dev-tag">Tema 6 · Test F</span></div>
+    <div class="dev-q">Diferencia entre test t y test F global. ¿Puede el F rechazar H₀ aunque ningún t individual lo haga? ¿Por qué?</div>
+    <div class="dev-hint">💡 Individualmente vs conjuntamente, multicolinealidad como causa de la paradoja.</div>
+    <textarea class="dev-textarea" id="da9" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(9,'D09 — Test t vs Test F')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent9">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+  <div class="dev-card" id="dc10">
+    <div class="dev-num-row"><span class="dev-num">D10</span><span class="dev-tag">T7/8 · Ajuste y predicción</span></div>
+    <div class="dev-q">Limitaciones del R² y por qué se prefiere R² ajustado o AIC/BIC. Además: diferencia entre predicción para la media de Y y predicción puntual.</div>
+    <div class="dev-hint">💡 R² siempre sube, penalización, dos fuentes de incertidumbre en la predicción puntual.</div>
+    <textarea class="dev-textarea" id="da10" placeholder="Escribe tu respuesta aquí..."></textarea>
+    <button class="btn-send" onclick="sendWA(10,'D10 — R² y predicción')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.104.546 4.08 1.5 5.795L0 24l6.395-1.68A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.898 0-3.68-.52-5.207-1.424l-.373-.22-3.797.997.993-3.686-.242-.381A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      Enviar al profesor por WhatsApp
+    </button>
+    <div class="sent-ok" id="sent10">✓ Se abrió WhatsApp — envía el mensaje al profesor</div>
+  </div>
+
+</div><!-- /panel-dev -->
+
+<!-- ════════════ RESULTS PANEL ════════════ -->
+<div id="panel-results" class="panel">
+  <div id="res-empty" class="results-empty">
+    <div style="font-size:2rem;margin-bottom:0.8rem;">📊</div>
+    <div>Completa el test para ver tus resultados</div>
+    <div style="font-size:0.78rem;margin-top:0.4rem;color:var(--faint);">Responde todas las preguntas tipo test primero</div>
+  </div>
+  <div id="res-card" class="results-card" style="display:none">
+    <div class="big-score" id="rs-num">—</div>
+    <div class="big-score-label">sobre 30 preguntas</div>
+    <div class="grade-badge" id="rs-grade"></div>
+    <div class="grade-grid">
+      <div class="grade-box"><div class="n" id="rs-ok" style="color:var(--green)">—</div><div class="l">Correctas</div></div>
+      <div class="grade-box"><div class="n" id="rs-bad" style="color:var(--red)">—</div><div class="l">Incorrectas</div></div>
+      <div class="grade-box"><div class="n" id="rs-pct" style="color:var(--blue)">—</div><div class="l">Acierto</div></div>
+    </div>
+  </div>
+  <button class="btn-reset" onclick="resetAll()">↺ Reiniciar test</button>
+</div>
+
+<div class="safe-bottom"></div>
+
+<script>
+// ═══════════════════════════
+//  PHONE — CAMBIA ESTO
+// ═══════════════════════════
+const PROFESOR_PHONE = "34602098742";
+
+// ═══════════════════════════
+//  ANSWERS
+// ═══════════════════════════
+const ANS = {
+  q1:'b',q2:'b',q3:'c',q4:'c',q5:'b',
+  q6:'b',q7:'b',q8:'b',q9:'c',q10:'b',
+  q11:'c',q12:'b',q13:'b',q14:'b',q15:'b',
+  q16:'b',q17:'b',q18:'c',q19:'b',q20:'b',
+  q21:'b',q22:'b',q23:'b',q24:'b',q25:'b',
+  q26:'b',q27:'b',q28:'b',q29:'b',q30:'b'
+};
+
+const EXP = {
+  q1:{ok:"Correcto. β₁ es la pendiente: cambio medio en Y por cada unidad adicional en X, ceteris paribus. Es el efecto marginal de X sobre Y.",bad:"β₀ (no β₁) es el valor de Y cuando X=0. β₁ es la pendiente. No confundir con la varianza del error ni con el coeficiente de correlación."},
+  q2:{ok:"Correcto. El sombrero (^) indica que el valor es ESTIMADO a partir de datos muestrales, no el parámetro verdadero (desconocido) de la población.",bad:"Sin sombrero = parámetro verdadero desconocido (β). Con sombrero = estimación calculada con datos de una muestra (β̂). Es la notación fundamental."},
+  q3:{ok:"Correcto. El signo de β₁ es un resultado de la estimación, no una causa del error. Las demás opciones sí son causas reales del término de error.",bad:"Variables omitidas, forma funcional incorrecta y aleatoriedad humana sí generan término de error. El signo del coeficiente no tiene nada que ver."},
+  q4:{ok:"Correcto. Homocedasticidad = Var(uᵢ) = σ² constante. Su violación se llama heterocedasticidad.",bad:"E(u)=0 = esperanza cero. Cov(uᵢ,uⱼ)=0 = no autocorrelación. Normalidad = distribución normal. Son 4 supuestos distintos. Homocedasticidad es solo Var constante."},
+  q5:{ok:"Correcto. La columna de 1s permite que al multiplicar Xβ aparezca β₀·1 = β₀. Sin esa columna no habría intercepto en el modelo.",bad:"Tiene razón algebraica precisa: permite incluir el intercepto β₀. Sin ella X·β no tendría término β₀."},
+  q6:{ok:"Correcto. MCO minimiza Σû²ᵢ (suma de cuadrados de residuos). Se eleva al cuadrado para evitar cancelaciones y penalizar más los errores grandes.",bad:"MCO no minimiza Σûᵢ (eso siempre sería 0 por construcción). Minimiza específicamente los cuadrados de los residuos."},
+  q7:{ok:"Correcto. Para que (X'X)⁻¹ exista necesitamos rango completo de X (p(X)=k+1) y det(X'X)≠0. Esto implica no multicolinealidad perfecta y n≥k+1.",bad:"Normalidad del error no es condición de existencia del estimador. Necesitamos p(X)=k+1, det(X'X)≠0, y n≥k+1."},
+  q8:{ok:"Correcto. β̂₁ = Cov(X,Y)/Var(X). Cov<0 → β̂₁<0 (Var siempre positiva). Relación inversa: cuando X sube, Y baja en promedio.",bad:"El signo de β̂₁ = signo de Cov(X,Y). Var(X) siempre es positiva y no afecta al signo."},
+  q9:{ok:"Correcto. β̂MCO = β̂MV en el modelo lineal con errores normales. Maximizar la log-verosimilitud normal equivale a minimizar SCR porque el término logarítmico es constante en β.",bad:"En el modelo lineal con normalidad coinciden exactamente. Solo difieren en modelos no lineales o con errores no normales."},
+  q10:{ok:"Correcto. Σûᵢ = 0 es una de las 4 propiedades algebraicas de los residuos MCO: sobrepredicciones e infrapredicciones se compensan exactamente.",bad:"Σû²ᵢ es la SCR que se minimiza (≠0 salvo ajuste perfecto). Σûᵢ = 0 es la propiedad correcta: suma de residuos es cero."},
+  q11:{ok:"Correcto. Modelo log-log → elasticidad constante: β₁ = %ΔY / %ΔX. Un 1% más en X genera β₁% de cambio en Y.",bad:"En log-log la interpretación es puramente porcentual en ambas variables. β₁ es directamente la elasticidad."},
+  q12:{ok:"Correcto. k categorías → k−1 dummies. Con k dummies su suma = 1 = columna del intercepto → colinealidad perfecta → (X'X) no invertible.",bad:"k dummies para k categorías crea la 'trampa de la variable dummy': colinealidad perfecta. Siempre k−1."},
+  q13:{ok:"Correcto. Si X se multiplica por 1000, el coeficiente también: 0,64 × 1000 = 640. La relación económica es la misma, cambia la escala del número.",bad:"La relación no cambia, solo la escala. +1 en la nueva escala = +1000€ en la original → el gasto sube 640€. El coeficiente se multiplica por 1000."},
+  q14:{ok:"Correcto. Máximo de Y = β₀+β₁X+β₂X²: X* = −β₁/(2β₂) = −50/(2×−1,2) = −50/−2,4 ≈ 20,8 años.",bad:"Fórmula: X* = −β₁/(2β₂) = −50/(2×−1,2) ≈ 20,8. No es β₁ directamente ni β₂."},
+  q15:{ok:"Correcto. Log-nivel: ln(Y) = β₀ + β₁X → +1 unidad en X genera β₁×100% de cambio en Y. Aquí: 0,083×100 = 8,3%.",bad:"Log-nivel: +1 unidad en X → +β₁×100% en Y. No son euros absolutos (eso sería nivel-nivel), ni elasticidad (eso sería log-log)."},
+  q16:{ok:"Correcto. BLUE = Best Linear Unbiased Estimator. 'Mejor' = menor varianza entre todos los estimadores LINEALES e INSESGADOS.",bad:"BLUE = Best (menor varianza) Linear (entre lineales) Unbiased (insesgado) Estimator. La restricción es 'entre lineales e insesgados', no todos los posibles."},
+  q17:{ok:"Correcto. Si omitimos Z que afecta a Y y correlaciona con X, el error absorbe el efecto de Z → E(u|X)≠0 → violación de exogeneidad → β̂ sesgado e inconsistente.",bad:"MCO NO es siempre insesgado. La insesgadez requiere E(u|X)=0. Variable omitida correlacionada con X viola esto → sesgo."},
+  q18:{ok:"Correcto. FIV > 10 es el umbral convencional de multicolinealidad problemática. FIV = 1 = sin multicolinealidad. FIV → ∞ = multicolinealidad perfecta.",bad:"El umbral estándar es FIV > 10. Con FIV=10, la varianza está 10 veces inflada respecto al caso sin multicolinealidad."},
+  q19:{ok:"Correcto. Insesgadez: E(β̂)=β, propiedad en cualquier muestra finita. Consistencia: plim(β̂)=β cuando n→∞, propiedad asintótica. Son distintas.",bad:"No son lo mismo. Un estimador puede ser sesgado en muestra pequeña pero consistente (sesgo desaparece con n grande). La insesgadez no implica consistencia ni viceversa."},
+  q20:{ok:"Correcto. IC = β̂ₖ ± t_{α/2; n−k−1} · ee(β̂ₖ). Se usa t de Student porque σ² es desconocida y se estima con s².",bad:"La fórmula correcta usa la t de Student (no z ni F) porque σ² es desconocida. Los g.l. son n−k−1."},
+  q21:{ok:"Correcto. |t|=2,29 > t_crítico=1,971 → región de rechazo → rechazamos H₀ al 5%. β₁ es estadísticamente significativo.",bad:"Regla: rechazar H₀ si |t| > t_crítico. 2,29 > 1,971 → sí rechazamos. El signo de t no importa, lo que importa es el valor absoluto."},
+  q22:{ok:"Correcto. P-valor = probabilidad del estadístico bajo H₀. 0,023 < 0,05 → resultado improbable bajo H₀ → rechazamos. OJO: no es la prob. de que H₀ sea verdadera.",bad:"¡Trampa clásica! El p-valor NO es la probabilidad de que H₀ sea verdadera. Es la probabilidad de observar ese resultado (o más extremo) SI H₀ fuera verdadera."},
+  q23:{ok:"Correcto. Test F global rechaza H₀ → al menos una variable tiene efecto sobre Y → el modelo en conjunto es significativo. No implica que todas sean significativas individualmente.",bad:"Rechazar el F global solo dice que algún β≠0. No significa que todos sean significativos individualmente ni que el modelo esté bien especificado."},
+  q24:{ok:"Correcto. Trade-off inevitable: reducir α (Error Tipo I) amplía la zona de no rechazo → más riesgo de no detectar efectos reales (Error Tipo II ↑). Solo aumentando n se reducen ambos.",bad:"Hay trade-off. Reducir α hace más difícil rechazar H₀ → si H₀ es falsa, es más probable no detectarlo → Error Tipo II sube."},
+  q25:{ok:"Correcto. La afirmación INCORRECTA es que R² alto garantiza modelo correcto. R² mide ajuste muestral, no validez del modelo. Puede haber problemas serios con R²=0,99.",bad:"La incorrecta es que R² alto = modelo correcto. Lo correcto: R²=SCE/SCT, siempre sube al añadir variables, y solo es comparable con la misma Y."},
+  q26:{ok:"Correcto. AIC: menor=mejor → A (2840)<B (2845) → A preferible. BIC: menor=mejor → B (2840)<A (2850) → B preferible. Los criterios divergen.",bad:"AIC y BIC son independientes. Valores menores = mejor en ambos casos. A gana en AIC, B gana en BIC."},
+  q27:{ok:"Correcto. Apalancamiento = potencial para influir, no influencia efectiva. Si el Y del punto está en la recta (residuo≈0), eliminarlo no cambia nada → no es influyente.",bad:"Apalancamiento ≠ influencia. Se necesita también discrepancia en Y (residuo grande). Alto leverage + Y en la recta = sin influencia."},
+  q28:{ok:"Correcto. MAE=Σ|ûᵢ|/n trata todos los errores linealmente → más robusto ante outliers. RMSE eleva al cuadrado → da mucho peso a errores grandes.",bad:"RMSE penaliza más los errores grandes (cuadrado). MAE es más robusto porque trata todos linealmente. No tiene que ver con el nivel de R²."},
+  q29:{ok:"Correcto. Mismo Ŷ₀ en ambos casos. El IC puntual es más ancho porque suma σ² (variabilidad irreducible del error individual), que la predicción para la media no tiene.",bad:"El valor predicho Ŷ₀ es idéntico. Solo difiere el IC. El puntual es siempre más ancho porque incluye la variabilidad del error individual."},
+  q30:{ok:"Correcto. Nube en abanico creciente = heterocedasticidad: la varianza del error crece con el nivel de Ŷ. Viola Var(uᵢ)=σ² constante.",bad:"Abanico = heterocedasticidad. Autocorrelación se vería como tendencia/ciclos en el tiempo. El R² no causa ni explica ese patrón."}
+};
+
+// ═══════════════════════════
+//  STATE
+// ═══════════════════════════
+let state={}, answered=0, correct=0;
+
+// ═══════════════════════════
+//  TEST LOGIC
+// ═══════════════════════════
+function pick(el, qid, choice){
+  if(state[qid]) return;
+  state[qid]=choice; answered++;
+
+  const card=document.getElementById(qid);
+  const opts=card.querySelectorAll('.opt');
+  const right=ANS[qid];
+  const isOk=choice===right;
+  if(isOk) correct++;
+
+  opts.forEach((o,i)=>{
+    const l=['a','b','c','d'][i];
+    o.classList.add('locked');
+    if(l===right) o.classList.add(isOk&&l===choice?'correct':'missed');
+    if(l===choice&&!isOk) o.classList.add('wrong');
+  });
+
+  const exp=document.getElementById('e-'+qid);
+  if(isOk){
+    exp.innerHTML=`<div class="exp-head g">✓ Correcto</div>${EXP[qid].ok}`;
+    exp.className='exp ok show';
+    card.classList.add('answered-ok');
+  } else {
+    exp.innerHTML=`<div class="exp-head a">✗ Incorrecto — Correcta: opción ${right.toUpperCase()}</div>${EXP[qid].bad}`;
+    exp.className='exp fail show';
+    card.classList.add('answered-bad');
+  }
+
+  updateUI();
+  if(answered===30) setTimeout(showFinal,600);
+}
+
+function updateUI(){
+  const pct=answered?Math.round(correct/answered*100):0;
+  document.getElementById('top-score').textContent=`${correct}/${answered}`;
+  document.getElementById('prog-txt').textContent=`${answered} de 30`;
+  document.getElementById('prog-fill').style.width=`${answered/30*100}%`;
+  document.getElementById('st-ok').textContent=correct;
+  document.getElementById('st-bad').textContent=answered-correct;
+  document.getElementById('st-pct').textContent=answered?pct+'%':'—';
+}
+
+function showFinal(){
+  const pct=Math.round(correct/30*100);
+  document.getElementById('res-empty').style.display='none';
+  const rc=document.getElementById('res-card');
+  rc.style.display='block';
+  document.getElementById('rs-num').textContent=correct;
+  document.getElementById('rs-ok').textContent=correct;
+  document.getElementById('rs-bad').textContent=30-correct;
+  document.getElementById('rs-pct').textContent=pct+'%';
+  const gb=document.getElementById('rs-grade');
+  if(pct>=90){gb.textContent='🏆 Sobresaliente';gb.style.cssText='background:rgba(76,175,122,0.15);color:#4caf7a;border:1px solid rgba(76,175,122,0.4)';}
+  else if(pct>=75){gb.textContent='✅ Notable';gb.style.cssText='background:rgba(90,159,212,0.15);color:#5a9fd4;border:1px solid rgba(90,159,212,0.4)';}
+  else if(pct>=60){gb.textContent='📘 Bien';gb.style.cssText='background:rgba(232,184,74,0.15);color:#e8b84a;border:1px solid rgba(232,184,74,0.4)';}
+  else{gb.textContent='📖 A repasar';gb.style.cssText='background:rgba(224,90,74,0.15);color:#e05a4a;border:1px solid rgba(224,90,74,0.4)';}
+}
+
+function resetAll(){
+  state={};answered=0;correct=0;
+  document.querySelectorAll('.opt').forEach(o=>{o.className='opt';});
+  document.querySelectorAll('.exp').forEach(e=>{e.className='exp';});
+  document.querySelectorAll('.qcard').forEach(c=>{c.classList.remove('answered-ok','answered-bad');});
+  document.getElementById('res-card').style.display='none';
+  document.getElementById('res-empty').style.display='block';
+  updateUI();
+  document.getElementById('top-score').textContent='0/30';
+}
+
+// ═══════════════════════════
+//  WHATSAPP SEND
+// ═══════════════════════════
+function sendWA(n, label){
+  const ans=document.getElementById('da'+n).value.trim();
+  if(ans.length<20){
+    alert('Escribe una respuesta más larga antes de enviar.');
+    return;
+  }
+  const studentName=prompt('¿Cómo te llamas? (para que el profesor sepa quién envía)') || 'Alumno';
+  const msg=`📐 *ECONOMETRÍA — PREGUNTA DE DESARROLLO*\n\n👤 *Alumno:* ${studentName}\n📋 *Pregunta:* ${label}\n\n*Respuesta:*\n${ans}\n\n_Enviado desde el examen móvil_`;
+  const url=`https://wa.me/${PROFESOR_PHONE}?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+  document.getElementById('sent'+n).classList.add('show');
+}
+
+// ═══════════════════════════
+//  TABS
+// ═══════════════════════════
+function showTab(name, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='results'&&answered===30) showFinal();
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
